@@ -1,0 +1,10 @@
+bin/
+obj/
+__pycache__/
+.venv/
+# game data, rebuilt from your own install by extract.py
+data.json
+worlds/
+candidates_*.txt
+maps/*.svg
+.ruff_cache/

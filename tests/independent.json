@@ -1,0 +1,632 @@
+[
+ {
+  "seed": 393429483,
+  "boat": {
+   "x": 851.17,
+   "z": 583.25
+  },
+  "caves": [
+   {
+    "x": 28.13,
+    "z": -638.94,
+    "chests": [
+     [
+      "Coin",
+      "Raw Meat"
+     ],
+     []
+    ],
+    "rubyNodes": 1,
+    "ores": [
+     "Adamantite",
+     "Obamium"
+    ]
+   },
+   {
+    "x": 208.92,
+    "z": -200.33,
+    "chests": [
+     []
+    ],
+    "rubyNodes": 6,
+    "ores": [
+     "Gold",
+     "Iron",
+     "Mihtril",
+     "Iron",
+     "Obamium"
+    ]
+   },
+   {
+    "x": 176.57,
+    "z": 293.6,
+    "chests": [
+     [
+      "Coin"
+     ]
+    ],
+    "rubyNodes": 6,
+    "ores": [
+     "Obamium",
+     "Adamantite",
+     "Iron",
+     "Gold",
+     "Mihtril",
+     "Adamantite",
+     "Gold",
+     "Obamium",
+     "Adamantite"
+    ]
+   }
+  ],
+  "guardians": [
+   {
+    "x": 664.24,
+    "z": 547.08,
+    "gem": "Red"
+   },
+   {
+    "x": 146.87,
+    "z": 328.04,
+    "gem": "Yellow"
+   },
+   {
+    "x": 359.8,
+    "z": 368.34,
+    "gem": "Green"
+   },
+   {
+    "x": 115.23,
+    "z": 312.27,
+    "gem": "Blue"
+   },
+   {
+    "x": 222.1,
+    "z": 227.04,
+    "gem": "Pink"
+   }
+  ],
+  "camps": [
+   {
+    "x": 105.96,
+    "z": 379.34,
+    "chiefChest": {
+     "x": 56.97,
+     "z": 425.08
+    },
+    "counts": [
+     "1/1",
+     "3/3",
+     "2/2",
+     "2/2",
+     "6/6",
+     "2/2",
+     "2/2"
+    ]
+   },
+   {
+    "x": 765.38,
+    "z": 297.42,
+    "chiefChest": {
+     "x": 727.2,
+     "z": 357.57
+    },
+    "counts": [
+     "1/1",
+     "3/3",
+     "1/2",
+     "3/5",
+     "2/3",
+     "1/4",
+     "2/2"
+    ]
+   },
+   {
+    "x": -273.35,
+    "z": -651.85,
+    "chiefChest": null,
+    "counts": [
+     "0/1",
+     "3/3",
+     "3/3",
+     "2/2",
+     "3/3",
+     "1/2",
+     "2/3"
+    ]
+   }
+  ],
+  "chiefLoot": [
+   "Coin",
+   "Chiefs Spear",
+   "Spear Tip"
+  ],
+  "spawnGroupCentre": {
+   "x": 95.87,
+   "z": 429.96
+  },
+  "spawn": {
+   "x": 119.18,
+   "z": 404.51
+  }
+ },
+ {
+  "seed": 4243578,
+  "boat": {
+   "x": -814.6,
+   "z": 430.52
+  },
+  "caves": [
+   {
+    "x": 44.53,
+    "z": -6.78,
+    "chests": [
+     [
+      "Iron Ore",
+      "Coin"
+     ],
+     [
+      "Night Blade"
+     ]
+    ],
+    "rubyNodes": 4,
+    "ores": [
+     "Iron",
+     "Adamantite",
+     "Adamantite",
+     "Gold",
+     "Gold",
+     "Adamantite",
+     "Mihtril",
+     "Mihtril",
+     "Adamantite"
+    ]
+   },
+   {
+    "x": 245.33,
+    "z": -273.87,
+    "chests": [
+     [
+      "Iron Ore",
+      "Raw Meat"
+     ]
+    ],
+    "rubyNodes": 4,
+    "ores": [
+     "Adamantite",
+     "Obamium",
+     "Mihtril",
+     "Gold",
+     "Adamantite",
+     "Iron"
+    ]
+   },
+   {
+    "x": 675.31,
+    "z": -649.39,
+    "chests": [
+     [
+      "Mithril Ore",
+      "Coin",
+      "Raw Meat"
+     ]
+    ],
+    "rubyNodes": 4,
+    "ores": [
+     "Mihtril",
+     "Adamantite"
+    ]
+   }
+  ],
+  "guardians": [
+   {
+    "x": -477.78,
+    "z": 363.59,
+    "gem": "Red"
+   },
+   {
+    "x": -277.15,
+    "z": 335.05,
+    "gem": "Yellow"
+   },
+   {
+    "x": -476.02,
+    "z": 299.48,
+    "gem": "Green"
+   },
+   {
+    "x": -303.6,
+    "z": 159.8,
+    "gem": "Blue"
+   },
+   {
+    "x": -511.46,
+    "z": 415.84,
+    "gem": "Pink"
+   }
+  ],
+  "camps": [
+   {
+    "x": 630.67,
+    "z": -20.86,
+    "chiefChest": {
+     "x": 623.38,
+     "z": 32.27
+    },
+    "counts": [
+     "1/1",
+     "3/3",
+     "3/3",
+     "6/6",
+     "6/6",
+     "3/3",
+     "4/4"
+    ]
+   },
+   {
+    "x": 182.48,
+    "z": -220.42,
+    "chiefChest": {
+     "x": 166.31,
+     "z": -289.79
+    },
+    "counts": [
+     "1/1",
+     "2/2",
+     "3/3",
+     "6/6",
+     "3/3",
+     "4/4",
+     "3/3"
+    ]
+   },
+   {
+    "x": 243.59,
+    "z": 430.16,
+    "chiefChest": {
+     "x": 234.54,
+     "z": 423.52
+    },
+    "counts": [
+     "1/1",
+     "2/2",
+     "3/3",
+     "5/5",
+     "5/5",
+     "4/4",
+     "3/3"
+    ]
+   }
+  ],
+  "chiefLoot": [
+   "Iron bar",
+   "Coin",
+   "Bread"
+  ],
+  "spawnGroupCentre": {
+   "x": 0.0,
+   "z": 0.0
+  },
+  "spawn": {
+   "x": 19.78,
+   "z": -27.19
+  }
+ },
+ {
+  "seed": 610326488,
+  "boat": {
+   "x": 809.03,
+   "z": -499.93
+  },
+  "caves": [
+   {
+    "x": 0.03,
+    "z": -2.95,
+    "chests": [
+     [
+      "Coin",
+      "Night Blade"
+     ],
+     [
+      "Iron Ore",
+      "Mithril Ore"
+     ]
+    ],
+    "rubyNodes": 6,
+    "ores": [
+     "Iron"
+    ]
+   },
+   {
+    "x": -757.96,
+    "z": 499.87,
+    "chests": [
+     [
+      "Coin"
+     ],
+     [
+      "Iron Ore"
+     ]
+    ],
+    "rubyNodes": 3,
+    "ores": [
+     "Iron",
+     "Obamium",
+     "Obamium"
+    ]
+   },
+   {
+    "x": 413.71,
+    "z": -553.12,
+    "chests": [
+     [
+      "Coin",
+      "Gold Pickaxe"
+     ],
+     [
+      "Raw Meat"
+     ]
+    ],
+    "rubyNodes": 6,
+    "ores": [
+     "Mihtril",
+     "Iron",
+     "Mihtril",
+     "Mihtril",
+     "Adamantite",
+     "Adamantite",
+     "Mihtril",
+     "Gold",
+     "Gold",
+     "Obamium"
+    ]
+   }
+  ],
+  "guardians": [
+   {
+    "x": 83.91,
+    "z": -524.57,
+    "gem": "Red"
+   },
+   {
+    "x": 52.33,
+    "z": -58.7,
+    "gem": "Yellow"
+   },
+   {
+    "x": -7.55,
+    "z": -205.9,
+    "gem": "Green"
+   },
+   {
+    "x": -24.09,
+    "z": -122.69,
+    "gem": "Blue"
+   },
+   {
+    "x": 103.79,
+    "z": -689.29,
+    "gem": "Pink"
+   }
+  ],
+  "camps": [
+   {
+    "x": 77.86,
+    "z": -719.87,
+    "chiefChest": {
+     "x": 37.62,
+     "z": -740.25
+    },
+    "counts": [
+     "1/1",
+     "1/2",
+     "2/3",
+     "3/5",
+     "4/5",
+     "3/4",
+     "2/2"
+    ]
+   },
+   {
+    "x": 727.44,
+    "z": -634.46,
+    "chiefChest": {
+     "x": 693.61,
+     "z": -565.39
+    },
+    "counts": [
+     "1/1",
+     "2/2",
+     "0/3",
+     "5/6",
+     "5/5",
+     "3/4",
+     "2/4"
+    ]
+   },
+   {
+    "x": 92.57,
+    "z": -249.28,
+    "chiefChest": {
+     "x": 100.88,
+     "z": -173.86
+    },
+    "counts": [
+     "1/1",
+     "2/2",
+     "3/3",
+     "2/2",
+     "2/2",
+     "3/3",
+     "4/4"
+    ]
+   }
+  ],
+  "chiefLoot": [
+   "Gold bar",
+   "Coin",
+   "Mithril Sword",
+   "Chiefs Spear"
+  ],
+  "spawnGroupCentre": {
+   "x": 0.0,
+   "z": 0.0
+  },
+  "spawn": {
+   "x": 4.38,
+   "z": 47.77
+  }
+ },
+ {
+  "seed": 712981664,
+  "boat": {
+   "x": 97.47,
+   "z": -862.22
+  },
+  "caves": [
+   {
+    "x": -577.76,
+    "z": -406.58,
+    "chests": [
+     [
+      "Iron Ore"
+     ],
+     [
+      "Iron Ore",
+      "Coin",
+      "Raw Meat"
+     ]
+    ],
+    "rubyNodes": 1,
+    "ores": [
+     "Adamantite",
+     "Adamantite",
+     "Gold"
+    ]
+   },
+   {
+    "x": 786.36,
+    "z": -362.08,
+    "chests": [
+     [
+      "Black Shard",
+      "Raw Meat"
+     ]
+    ],
+    "rubyNodes": 7,
+    "ores": [
+     "Mihtril"
+    ]
+   },
+   {
+    "x": 672.22,
+    "z": 360.17,
+    "chests": [
+     [
+      "Iron Ore",
+      "Coin"
+     ],
+     []
+    ],
+    "rubyNodes": 1,
+    "ores": [
+     "Iron",
+     "Mihtril",
+     "Mihtril",
+     "Obamium",
+     "Adamantite",
+     "Obamium"
+    ]
+   }
+  ],
+  "guardians": [
+   {
+    "x": -5.76,
+    "z": -413.37,
+    "gem": "Red"
+   },
+   {
+    "x": -663.95,
+    "z": 580.84,
+    "gem": "Yellow"
+   },
+   {
+    "x": 122.89,
+    "z": 641.87,
+    "gem": "Green"
+   },
+   {
+    "x": 508.7,
+    "z": -53.83,
+    "gem": "Blue"
+   },
+   {
+    "x": 571.22,
+    "z": 700.62,
+    "gem": "Pink"
+   }
+  ],
+  "camps": [
+   {
+    "x": -118.5,
+    "z": -839.25,
+    "chiefChest": {
+     "x": -89.81,
+     "z": -776.42
+    },
+    "counts": [
+     "1/1",
+     "2/2",
+     "1/2",
+     "3/4",
+     "2/3",
+     "2/2",
+     "3/3"
+    ]
+   },
+   {
+    "x": 41.11,
+    "z": 125.16,
+    "chiefChest": null,
+    "counts": [
+     "0/1",
+     "2/3",
+     "3/3",
+     "5/5",
+     "6/6",
+     "3/4",
+     "1/4"
+    ]
+   },
+   {
+    "x": 510.84,
+    "z": -211.51,
+    "chiefChest": {
+     "x": 554.64,
+     "z": -160.58
+    },
+    "counts": [
+     "1/1",
+     "2/2",
+     "2/2",
+     "1/2",
+     "6/7",
+     "1/4",
+     "3/3"
+    ]
+   }
+  ],
+  "chiefLoot": [
+   "Coin",
+   "Chiefs Spear"
+  ],
+  "spawnGroupCentre": {
+   "x": 38.13,
+   "z": -515.54
+  },
+  "spawn": {
+   "x": 1.69,
+   "z": -486.72
+  }
+ }
+]

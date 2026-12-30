@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <AssemblyName>muckseed</AssemblyName>
+    <UseAppHost>false</UseAppHost>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollector>true</ServerGarbageCollector>
+    <NativeLib Condition="$([MSBuild]::IsOSPlatform('OSX'))">libfast.dylib</NativeLib>
+    <NativeLib Condition="$([MSBuild]::IsOSPlatform('Linux'))">libfast.so</NativeLib>
+    <NativeLib Condition="$([MSBuild]::IsOSPlatform('Windows'))">fast.dll</NativeLib>
+  </PropertyGroup>
+  <!-- -ffp-contract=off: fused multiply-add would change heights in the last bit -->
+  <Target Name="Native" AfterTargets="Build">
+    <Exec Command="clang -O3 -ffp-contract=off -fno-math-errno -shared -fPIC -o &quot;$(OutDir)$(NativeLib)&quot; fast.c" />
+  </Target>
+</Project>
