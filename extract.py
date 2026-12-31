@@ -8,6 +8,9 @@ import json
 import os
 import sys
 
+sys.modules["UnityPy.UnityPyBoost"] = (
+    None  # its C code crashes on Python 3.14; UnityPy then uses plain Python
+)
 import UnityPy
 from UnityPy.helpers.MeshHelper import MeshHandler
 from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator

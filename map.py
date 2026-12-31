@@ -237,7 +237,7 @@ class Panel:
             f'<image href="data:image/jpeg;base64,{picture}" width="1000" height="1000"/>'
             f'<path d="{path}" class="route" stroke="#0b0f14" stroke-width="9"/><path d="{path}" class="route" stroke="#ff8c1a" stroke-width="5"/>'
             + "".join(self.leads + self.marks + self.texts)
-            + f'<path d="M20 975v8h{bar:.0f}v-8" class="scale"/><text x="{max(120, 20 + bar / 2):.0f}" y="970" font-size="17" class="small">{units} units ≈ {units / 13:.0f} s sprint</text>'
+            + f'<path d="M20 975v8h{bar:.0f}v-8" class="scale"/><text x="{max(120, 20 + bar / 2):.0f}" y="970" font-size="17" class="small">{units} units ≈ {units // 10} s</text>'
             '<path d="M968 58l-11 0 11-32 11 32z" fill="#fff" stroke="#111"/><text x="968" y="80" font-size="20" class="small">N</text>'
         )
 
@@ -256,7 +256,7 @@ def main():
             world = json.load(f)
         if not world["route"]["legs"]:
             sys.exit(
-                f"{seed}: no Night Blade, Gronks Sword or Chiefs Spear in this world, so there is no route to draw"
+                f"{seed}: no route. It needs a Night Blade, Gronks Sword or Chiefs Spear and a cave with 3 or more ruby nodes"
             )
         stops, legs, lengths = route(world)
         close, whole = (Panel(world, stops, legs, zoom).draw() for zoom in (True, False))
@@ -271,7 +271,7 @@ def main():
                 + f'<text x="{x + 20}" y="1094" font-size="18" class="text">{text}</text>'
             )
             x += 62 + len(text) * 9.6
-        with open(f"maps/{seed}.svg", "w") as f:
+        with open(f"maps/{seed}.svg", "w", encoding="utf-8") as f:
             f.write(
                 f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2010 1116"><style>{STYLE}</style><rect width="2010" height="1116" fill="#14181d"/>'
                 f'<text x="16" y="38" font-size="30" class="text">Muck seed {seed}</text><text x="1994" y="38" font-size="18" class="text" style="text-anchor:end">v1.3 · left: route close-up · right: whole island</text>'

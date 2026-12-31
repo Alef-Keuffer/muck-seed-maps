@@ -16,8 +16,8 @@ public unsafe class Approx
         float* mx
     );
 
-    const int K = 4,
-        W = 4;
+    const int K = 16, // peaks to try and window around each; finds the right extremes in 99.5% of worlds
+        W = 3;
     const int N = 241;
     float* X,
         Y;
@@ -29,8 +29,7 @@ public unsafe class Approx
     int* tag;
     int cur;
     public V3 spawn,
-        boat,
-        chief;
+        boat;
     public V3[] g = new V3[5],
         cave = new V3[3];
     public int ng,
@@ -40,6 +39,7 @@ public unsafe class Approx
 
     public Approx()
     {
+        _ = Noise.Fall; // runs Noise's static constructor, which fills the tables in fast.c
         float* F(int n) => (float*)NativeMemory.AllocZeroed((nuint)n * 4);
         // shortcut: 8 octaves at most, enlarge if the game's noise settings change
         X = F(8 * N);
@@ -148,162 +148,122 @@ public unsafe class Approx
 
     const float Fl = 0.96592583f; // cos 15 degrees, the steepest ground a structure accepts
 
+    static readonly float CaveSize = Placed.Cave(default).rad,
+        BoatSize = Placed.Boat(default).rad;
+
+    // Does a structure fit here? Like World.Ray, spots can land on the boat or on a cave.
     bool Acc(float x, float z, out V3 p)
     {
-        bool ok = Ter(x, z, out var y, out var ny) && y >= 17f && ny >= Fl;
-        p = new V3(x, y, z);
-        return ok;
+        var h = new Hit
+        {
+            ok = Ter(x, z, out var y, out var ny),
+            p = new V3(x, y, z),
+            n = new V3(0, ny, 0),
+        };
+        if (boat.DistXZ(h.p) < BoatSize)
+            Placed.Boat(boat).Down(x, z, ref h);
+        for (int i = 0; i < nc; i++)
+            if (cave[i].DistXZ(h.p) < CaveSize)
+                Placed.Cave(cave[i]).Down(x, z, ref h);
+        p = h.p;
+        return h.ok && p.y >= 17f && h.n.y >= Fl;
     }
 
-    // RNG-only necessary condition for a total route <= T: enough guardian attempts and a cave attempt inside the spawn-boat ellipse
-    public static bool CouldBeShort(int seed, float dw, float T)
+    // First filter: false when the random draws rule out a top weapon. Exact for the spear, which is one fixed draw.
+    // For caves, one of the draws has to be below the weapon's chance; 300 draws cover all three caves.
+    public static bool CouldHaveWeapon(int seed, out bool spear)
+    {
+        var chief = new Rng(seed);
+        for (int i = 0; i < Spear; i++)
+            chief.I();
+        spear = chief.D() < Data.loot[Data.chief].p[Spear];
+        if (spear)
+            return true;
+        var cave = new Rng(seed + 1);
+        for (int i = 0; i < 300; i++)
+            if (cave.D() < WeaponChance)
+                return true;
+        return false;
+    }
+
+    // Second filter, still without terrain: five of the first guardian spots near enough to the way from spawn to boat.
+    // A guess, not a guarantee: the boat's distance from the centre and the spots the terrain rejects are not known yet.
+    public static bool CouldBeShort(int seed, float limit)
     {
         var u = new URand(seed);
         var (a, b) = u.Circle();
         float rx = a * 1100f,
             rz = b * 1100f,
             rr = MathF.Sqrt(rx * rx + rz * rz);
-        var bt = new Rng(seed);
-        float bx = (float)(bt.D() - 0.5),
-            bz = (float)(bt.D() - 0.5);
-        float l = MathF.Sqrt(bx * bx + bz * bz);
-        bx *= 930f / l;
-        bz *= 930f / l;
-        Span<float> px = stackalloc float[14],
-            pz = stackalloc float[14],
-            cx = stackalloc float[8],
-            cz = stackalloc float[8],
-            mx = stackalloc float[7],
-            mz = stackalloc float[7];
-        bool have = false;
-        for (int o = 0; o < 2; o++)
-        {
-            if (o == 0 ? rr > 1000 : rr < 650)
-                continue;
-            float sx = o == 0 ? rx : 0,
-                sz = o == 0 ? rz : 0;
-            if (MathF.Sqrt((sx - bx) * (sx - bx) + (sz - bz) * (sz - bz)) > T)
-                continue;
-            if (!have)
-            {
-                have = true;
-                var g = new Rng(seed + 2);
-                for (int i = 0; i < 14; i++)
-                    (px[i], pz[i]) = Pos(ref g);
-                g = new Rng(seed + 1);
-                for (int i = 0; i < 8; i++)
-                    (cx[i], cz[i]) = Pos(ref g);
-                g = new Rng(seed + 3);
-                for (int i = 0; i < 7; i++)
-                    (mx[i], mz[i]) = Pos(ref g);
-            }
-            bool near = false;
-            for (int i = 0; i < 7; i++)
-                if ((mx[i] - sx) * (mx[i] - sx) + (mz[i] - sz) * (mz[i] - sz) < dw * dw)
-                {
-                    near = true;
-                    break;
-                }
-            if (!near)
-                continue;
-            float E(float x, float z) =>
-                MathF.Sqrt((x - sx) * (x - sx) + (z - sz) * (z - sz))
-                + MathF.Sqrt((x - bx) * (x - bx) + (z - bz) * (z - bz));
-            int n = 0;
-            for (int i = 0; i < 14; i++)
-                if (E(px[i], pz[i]) <= T)
-                    n++;
-            if (n < 5)
-                continue;
-            for (int i = 0; i < 8; i++)
-                if (E(cx[i], cz[i]) <= T)
-                    return true;
-        }
-        return false;
-    }
-
-    // position of the first cave when `rejected` earlier spots failed; false when the chest layout does not fit the tested roll
-    public static bool FirstCave(
-        int absSeed,
-        int rejected,
-        int firstChestItems,
-        LootT loot,
-        out float x,
-        out float z
-    )
-    {
-        var r = new Rng(absSeed);
-        x = z = 0;
-        for (int k = 0; k <= rejected; k++)
-            (x, z) = Pos(ref r);
-        r.I();
-        r.I();
-        int chests = r.N(0, 2) + 1;
-        if (firstChestItems < 0)
-            return true;
-        if (chests < 2)
+        var boat = new Rng(seed);
+        float bx = (float)(boat.D() - 0.5),
+            bz = (float)(boat.D() - 0.5);
+        float l = BoatRadius / MathF.Sqrt(bx * bx + bz * bz);
+        bx *= l;
+        bz *= l;
+        bool centre = rr > 500 && BoatRadius < limit; // a spawn point in water moves to the centre
+        if (!centre && Far(rx, rz, bx, bz) > limit)
             return false;
-        r.I();
-        r.I();
-        r.I();
-        int c = 0;
-        foreach (var p in loot.p)
-            if (r.D() < p)
-                c++;
-        return c == firstChestItems;
+        Span<float> g = stackalloc float[2 * Spots];
+        var r = new Rng(seed + 2);
+        for (int i = 0; i < Spots; i++)
+            (g[2 * i], g[2 * i + 1]) = Pos(ref r);
+        return Enough(g, rx, rz, bx, bz, limit) || centre && Enough(g, 0, 0, bx, bz, limit);
     }
 
-    public static bool SpawnNear(int seed, float x, float z, float d)
+    const float BoatRadius = 930;
+    const int Spots = 14;
+    static readonly int Spear = Array.IndexOf(Data.loot[Data.chief].item, "Chiefs Spear");
+    static readonly double WeaponChance = CaveLoot().p[
+        Array.IndexOf(CaveLoot().item, "Night Blade")
+    ];
+
+    static LootT CaveLoot() => Data.loot[Data.sp["CaveSpawner"].pre[0].s.chests.tables[0].table];
+
+    static float Far(float x, float z, float a, float b) =>
+        MathF.Sqrt((x - a) * (x - a) + (z - b) * (z - b));
+
+    // at least five guardian spots inside the ellipse spawn - boat
+    static bool Enough(Span<float> g, float sx, float sz, float bx, float bz, float limit)
     {
-        var u = new URand(seed);
-        var (a, b) = u.Circle();
-        float ax = a * 1100f - x,
-            az = b * 1100f - z;
-        return ax * ax + az * az < d * d || x * x + z * z < d * d;
+        int n = 0;
+        for (int i = 0; i < g.Length; i += 2)
+            if (Far(g[i], g[i + 1], sx, sz) + Far(g[i], g[i + 1], bx, bz) <= limit)
+                n++;
+        return n >= 5;
     }
 
-    // approximate full route, or 1e9 when there is no top weapon near spawn
-    public float Route(int s, bool bladeOnly, float dw, out bool both)
+    // Third filter: straight-line route on the approximate terrain. A spear's place is not known yet, so it counts as free.
+    public float Route(int seed, bool spear)
     {
-        both = false;
-        Prep(s);
-        Spawn(s);
-        V3 w1 = default,
-            w2 = default;
-        bool h1 = false,
-            h2 = false;
-        if (!bladeOnly)
-        {
-            if (!Camp1(s) || chief.DistXZ(spawn) > dw)
-                return 1e9f;
-            h1 = true;
-            w1 = chief;
-        }
-        Caves(s);
+        Prep(seed);
+        Boat(seed);
+        Caves(seed);
+        bool weapon = spear,
+            rubies = false;
         for (int i = 0; i < nc; i++)
-            if (nb[i] && cave[i].DistXZ(spawn) <= dw)
-            {
-                h2 = true;
-                w2 = cave[i];
-            }
-        if (!h1 && !h2)
+        {
+            weapon |= nb[i];
+            rubies |= ruby[i] >= 3;
+        }
+        if (!weapon || !rubies)
             return 1e9f;
-        both = h1 && h2;
-        Guards(s);
+        Guards(seed);
         if (ng < 5)
             return 1e9f;
-        Boat(s);
+        Spawn(seed);
         float best = 1e9f;
-        for (int q = 0; q < 2; q++)
+        for (int i = 0; i < nc; i++)
         {
-            if (!(q == 0 ? h1 : h2))
+            if (ruby[i] < 3)
                 continue;
-            var w = q == 0 ? w1 : w2;
-            for (int i = 0; i < nc; i++)
-                if (ruby[i] >= 3)
+            if (spear)
+                best = MathF.Min(best, global::Route.Best(spawn, g, cave[i], boat, null));
+            for (int k = 0; k < nc; k++)
+                if (nb[k])
                     best = MathF.Min(
                         best,
-                        w.DistXZ(spawn) + global::Route.Best(w, g, cave[i], boat, null)
+                        cave[k].DistXZ(spawn) + global::Route.Best(cave[k], g, cave[i], boat, null)
                     );
         }
         return best;
@@ -316,26 +276,6 @@ public unsafe class Approx
         float sx = a * 1100f,
             sz = b * 1100f;
         spawn = Ter(sx, sz, out var y, out _) && y >= 14f ? new V3(sx, y, sz) : new V3(0, 0, 0);
-    }
-
-    public bool Camp1(int seed)
-    {
-        var r = new Rng(seed + 3);
-        for (int k = 0; k < 31; k++)
-        {
-            var (x, z) = Pos(ref r);
-            if (!Acc(x, z, out var p))
-                continue;
-            for (int i = 0; i < 9; i++)
-                r.I();
-            float a = (float)r.D() * 2f - 1f,
-                b = (float)r.D() * 2f - 1f,
-                c = (float)r.D() * 2f - 1f;
-            float l = MathF.Sqrt(a * a + b * b + c * c);
-            chief = new V3(p.x + a / l * 80f, 0, p.z + c / l * 80f);
-            return Ter(chief.x, chief.z, out var y, out _) && y >= 14f;
-        }
-        return false;
     }
 
     public void Guards(int seed)
@@ -362,13 +302,26 @@ public unsafe class Approx
             float l = MathF.Sqrt(x * x + z * z);
             x /= l;
             z /= l;
-            for (float q = 1446; q > 0; q -= 6)
+            float y = World.WaterY + 1,
+                sea = 1446;
+            for (float q = 1446; q > 0; q -= 3)
             {
-                if (Ter(x * q, z * q, out var h, out _) && h >= World.WaterY + 1)
+                if (!Ter(x * q, z * q, out var h, out _) || h < y)
                 {
-                    boat = new V3(x * q, h, z * q);
-                    return;
+                    sea = q;
+                    continue;
                 }
+                float land = q;
+                for (int i = 0; i < 6; i++)
+                {
+                    float m = (sea + land) / 2;
+                    if (Ter(x * m, z * m, out h, out _) && h >= y)
+                        land = m;
+                    else
+                        sea = m;
+                }
+                boat = new V3(x * land, y, z * land);
+                return;
             }
         }
     }

@@ -1,11 +1,16 @@
-// Hot loops: full noise maps, a quick min/max estimate, and the linear seed filter.
+// Hot loops: full noise maps, and a quick estimate of a map's minimum and maximum.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
 #define N 241
+#ifdef _WIN32
+#define API __declspec(dllexport)
+#else
+#define API
+#endif
 static uint8_t P[1024];
 static float GX[16], GY[16];
-void fast_init(const uint8_t *perm) {
+API void fast_init(const uint8_t *perm) {
   for (int i = 0; i < 1024; i++)
     P[i] = perm[i & 255];
   for (int h = 0; h < 16; h++) {
@@ -25,8 +30,8 @@ void fast_init(const uint8_t *perm) {
 static inline float fade(float t) { return t * t * t * (t * (t * 6 - 15) + 10); }
 // X, Y: oc*N noise coordinates; am: amplitudes. Sums are kept in double and rounded to float after each
 // octave, as the game's Mono does.
-void fast_map(const float *X, const float *Y, const double *am, int oc, float *out, double *pmn,
-              double *pmx) {
+API void fast_map(const float *X, const float *Y, const double *am, int oc, float *out, double *pmn,
+                  double *pmx) {
   int xi[8][N];
   float fx[8][N], u[8][N];
   for (int l = 0; l < oc; l++)
@@ -100,7 +105,7 @@ static inline float perlin(float x, float y) {
 }
 // Estimate the whole-map min/max: first octave on a coarse grid, climb from the K best points, then scan a
 // small window with three octaves.
-void fast_minmax(const float *X, const float *Y, const double *am, int K, int W, float *pmn, float *pmx) {
+API void fast_minmax(const float *X, const float *Y, const double *am, int K, int W, float *pmn, float *pmx) {
   float g[31][31];
   for (int i = 0; i < 31; i++)
     for (int j = 0; j < 31; j++)
@@ -147,6 +152,8 @@ void fast_minmax(const float *X, const float *Y, const double *am, int K, int W,
           if (!moved)
             break;
         }
+      if (bv + (float)(am[1] + am[2]) < best)
+        continue; // even the finer octaves cannot make this peak the highest
       for (int b = y - W; b <= y + W; b++)
         for (int a = x - W; a <= x + W; a++) {
           if (a < 0 || b < 0 || a > 240 || b > 240)
@@ -164,24 +171,4 @@ void fast_minmax(const float *X, const float *Y, const double *am, int K, int W,
     else
       *pmn = -best;
   }
-}
-// ok[i] = 1 when (v0 + i*d) mod (2^31-1) < limit. n must be a multiple of 16. Returns 0 when nothing passed.
-int fast_scan(uint32_t v0, uint32_t d, uint32_t limit, int n, uint8_t *ok) {
-  const uint32_t p = 2147483647u;
-  uint32_t t[16], any = 0;
-  uint64_t v = v0;
-  for (int i = 0; i < 16; i++) {
-    t[i] = (uint32_t)v;
-    v = (v + d) % p;
-  }
-  const uint32_t step = (uint32_t)((uint64_t)d * 16 % p);
-  for (int i = 0; i < n; i += 16)
-    for (int k = 0; k < 16; k++) {
-      uint32_t hit = t[k] < limit;
-      ok[i + k] = (uint8_t)hit;
-      any |= hit;
-      uint32_t q = t[k] + step, r = q - p;
-      t[k] = q < r ? q : r;
-    }
-  return any != 0;
 }

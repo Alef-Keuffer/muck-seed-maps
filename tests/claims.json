@@ -81,5 +81,17 @@
 {"seed": "1560823850", "claim": "a Hammer Shaft cave", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"caves": {"Hammer Shaft": 1}}},
 {"seed": "2091686107", "claim": "a Hammer Shaft cave", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"caves": {"Hammer Shaft": 1}}},
 {"seed": "1060660842", "claim": "spawn next to the boat, Hammer Shaft cave", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"boat": 150, "caves": {"Hammer Shaft": 1}}},
-{"seed": "SoldTheCat", "claim": "Chief's Spears", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"chief": ["Chiefs Spear", 1]}, "known_mismatch": "no spear simulated; lower case 'soldthecat' does have three"}
+{"seed": "SoldTheCat", "claim": "Chief's Spears", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"chief": ["Chiefs Spear", 1]}, "known_mismatch": "no spear simulated; lower case 'soldthecat' does have three"},
+{"seed": "ligma drugs", "claim": "Chief's Spear in the village", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"chief": ["Chiefs Spear", 1]}},
+{"seed": "-457.87", "claim": "the pink guardian stands on the boat", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"guardian_at_boat": 50}},
+{"seed": "bitch", "claim": "a guardian stands on the boat; Spear Tip in a chief chest", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"guardian_at_boat": 50, "chief": ["Spear Tip", 1]}},
+{"seed": "920226889", "claim": "two villages in one", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"camps_apart": 80}},
+{"seed": "1351518951", "claim": "cave with Night Blade and gold pickaxe", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"caves": {"Night Blade": 1, "Gold Pickaxe": 1}}},
+{"seed": "drugs", "claim": "Night Blade in a cave", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"caves": {"Night Blade": 1}}},
+{"seed": "milk921", "claim": "3 gold pickaxes, a Hammer Shaft and a Blade in 3 caves", "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=2548916396", "expect": {"caves": {"Gold Pickaxe": 3, "Hammer Shaft": 1, "Blade": 1}}},
+{"seed": "milk973", "claim": "2 caves near spawn, each with a gold pickaxe", "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=2548916396", "expect": {"caves": {"Gold Pickaxe": 2}}},
+{"seed": "-1495841565", "claim": "Black Shard cave an inch from spawn", "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=2548916396", "expect": {"near": ["Black Shard", 0]}},
+{"seed": "197390643", "claim": "cave with Night Blade and gold pickaxe", "source": "https://gamesadda.in/gaming/best-muck-seeds/", "expect": {"caves": {"Night Blade": 1, "Gold Pickaxe": 1}}},
+{"seed": "1804801485", "claim": "spawn next to the boat", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"boat": 150}, "known_mismatch": "the simulated boat is 334 units away"},
+{"seed": "( ͡° ͜ʖ ͡°)", "claim": "Black Shard in the cave next to spawn", "source": "https://muck.fandom.com/wiki/God_Seeds", "expect": {"near": ["Black Shard", 0]}, "known_mismatch": "the simulated cave with a Black Shard is 794 units away; the text may contain other invisible characters"}
 ]

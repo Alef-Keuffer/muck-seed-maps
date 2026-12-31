@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 
-// Unity's UnityEngine.Random (xorshift128). Muck uses it only for the player spawn.
+// Unity's UnityEngine.Random (xorshift128). In world generation only the player spawn uses it with the seed.
 public struct URand
 {
     uint a,
@@ -73,6 +73,45 @@ public class Placed
             v[i] = w + pos;
         }
         rad = r;
+    }
+
+    static readonly Quat Upright = Quat.AngleAxis(-90, new V3(1, 0, 0)); // both models lie on their side
+
+    public static Placed Boat(V3 shore) =>
+        new("boat", Data.boat, shore + new V3(0, 4.64f, 0), Upright, 1);
+
+    public static Placed Cave(V3 ground) => new("cave", Data.cave, ground, Upright, 1);
+
+    // Moves h up to this collider when a ray straight down at (x, z) hits it first.
+    public void Down(float x, float z, ref Hit h)
+    {
+        float ddx = x - c.x,
+            ddz = z - c.z;
+        if (ddx * ddx + ddz * ddz > rad * rad)
+            return;
+        for (int k = 0; k < t.Length; k += 3)
+        {
+            V3 p = v[t[k]],
+                q = v[t[k + 1]],
+                r = v[t[k + 2]];
+            float ny = (q.z - p.z) * (r.x - p.x) - (q.x - p.x) * (r.z - p.z);
+            if (ny <= 1e-9f)
+                continue;
+            float w0 = (q.z - z) * (r.x - x) - (q.x - x) * (r.z - z),
+                w1 = (r.z - z) * (p.x - x) - (r.x - x) * (p.z - z),
+                w2 = (p.z - z) * (q.x - x) - (p.x - x) * (q.z - z);
+            if (w0 < 0 || w1 < 0 || w2 < 0)
+                continue;
+            float y = (w0 * p.y + w1 * q.y + w2 * r.y) / (w0 + w1 + w2);
+            if (y < 200 && (!h.ok || y > h.p.y))
+            {
+                h.ok = true;
+                h.p = new V3(x, y, z);
+                var n = V3.Cross(q - p, r - p);
+                h.n = n * (1 / n.Len);
+                h.kind = kind;
+            }
+        }
     }
 }
 
@@ -275,7 +314,7 @@ public static class Data
             };
         }
         main = ND("Noise");
-        // GetNextGenOffset() adds 1 per generator in Awake order; each one uses seed + offset.
+        // GetNextGenOffset() adds 1 per generator, in the order of the lists in the scene's GenerateAllResources.
         // The structure offsets are confirmed against the game's log, the ore and tree offsets are not.
         var order = new Dictionary<string, int>
         {
@@ -452,37 +491,7 @@ public class World
             h.kind = "t";
         }
         foreach (var s in solids)
-        {
-            float ddx = x - s.c.x,
-                ddz = z - s.c.z;
-            if (ddx * ddx + ddz * ddz > s.rad * s.rad)
-                continue;
-            var v = s.v;
-            var t = s.t;
-            for (int k = 0; k < t.Length; k += 3)
-            {
-                V3 a = v[t[k]],
-                    b = v[t[k + 1]],
-                    c = v[t[k + 2]];
-                float ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
-                if (ny <= 1e-9f)
-                    continue;
-                float w0 = (b.z - z) * (c.x - x) - (b.x - x) * (c.z - z),
-                    w1 = (c.z - z) * (a.x - x) - (c.x - x) * (a.z - z),
-                    w2 = (a.z - z) * (b.x - x) - (a.x - x) * (b.z - z);
-                if (w0 < 0 || w1 < 0 || w2 < 0)
-                    continue;
-                float y2 = (w0 * a.y + w1 * b.y + w2 * c.y) / (w0 + w1 + w2);
-                if (y2 < 200 && (!h.ok || y2 > h.p.y))
-                {
-                    h.ok = true;
-                    h.p = new V3(x, y2, z);
-                    var nn = V3.Cross(b - a, c - a);
-                    h.n = nn * (1 / nn.Len);
-                    h.kind = s.kind;
-                }
-            }
-        }
+            s.Down(x, z, ref h);
         return h;
     }
 
@@ -793,15 +802,7 @@ public class World
                 break;
             }
         }
-        solids.Add(
-            new Placed(
-                "boat",
-                Data.boat,
-                boat + new V3(0, 4.64f, 0),
-                Quat.AngleAxis(-90, new V3(1, 0, 0)),
-                1
-            )
-        );
+        solids.Add(Placed.Boat(boat));
     }
 
     // horizontal ray against the front faces of the terrain
@@ -858,7 +859,9 @@ public class World
                     continue;
                 num++;
                 PickS(s, ref r);
-                int yaw = unchecked(r.I() * 360);
+                r.I(); // turn around the vertical axis
+                // shortcut: shrines, carts and huts are placed later and may see the turned cave and tents; turn them if one
+                // of those ever differs from the game's log
                 var sd = s.pre[0].s;
                 var p = new Poi
                 {
@@ -886,9 +889,7 @@ public class World
                     }
                 }
                 caves.Add(p);
-                solids.Add(
-                    new Placed("cave", Data.cave, h.p, Quat.AngleAxis(-90, new V3(1, 0, 0)), 1)
-                );
+                solids.Add(Placed.Cave(h.p));
             }
             if ((n2 > s.n * 2 && num >= 1) || n2 > s.n * 10)
                 break;
@@ -988,7 +989,7 @@ public class World
         }
     }
 
-    // GenerateCamp.FindPos: a point on a circle of 80 units (not inside it), dropped onto the ground
+    // GenerateCamp.FindPos: a point on a sphere of radius 80, dropped onto the ground, so 0 to 80 units away
     bool Find(V3 c, ref Rng r, out Hit h)
     {
         float x = (float)r.D() * 2f - 1f,
@@ -1167,16 +1168,27 @@ public class World
 
     public void Structures(int s)
     {
+        Start(s);
+        Finish();
+    }
+
+    // everything that decides which weapons a world has
+    public void Start(int s)
+    {
         Terrain(s);
         Boat();
         Caves();
+        Chief();
+    }
+
+    public void Finish()
+    {
         Guardians();
         Camps();
         Shrines();
         Carts();
         Houses();
         Billy();
-        Chief();
         SpawnPt();
     }
 }

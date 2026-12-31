@@ -5,7 +5,7 @@ For good seeds, see [[God Seeds]].
 ==Seeds==
 *A whole number from -2147483648 to 2147483647 is used as it is.
 *Anything else (letters, decimals, larger numbers) is turned into a number first. Capital letters and spaces matter: <code>osaka</code> and <code>Osaka</code> are different islands.
-*The minus sign matters. A seed with and without it gives two different islands, but the Chiefs Chests hold the same types of items in both.
+*The minus sign matters. With and without it, the island has the same shape, the [[Shipwreck]] is in the same place and the Chiefs Chests hold the same types of items, but the Caves, Trader Camps, Guardian totems and spawn point are somewhere else.
 *Typing <code>/seed</code> in the chat shows the seed of the current world.
 
 Not decided by the seed: the amount of each item in a chest, and which [[Powerups|powerup]] a powerup chest gives.
@@ -37,13 +37,13 @@ Trader Camps, Caves and Guardian totems are only placed on grass with a slope of
 ===Chiefs Chests===
 All [[Trader Camp#Chiefs Chest|Chiefs Chests]] on an island hold the same types of items. The amounts can differ.
 
-A Trader Camp can be missing its Chiefs Chest. The game picks one spot 80 units from the middle of the camp, and places nothing if that spot is in the sea, on the beach or on one of the camp's tents. This happens in about 10% of camps. About 66% of islands have three Trader Camps that all have a Chiefs Chest.
+A Trader Camp can be missing its Chiefs Chest. The game picks one random spot within 80 units of the middle of the camp, and places nothing if that spot is in the sea or right at the waterline (or, rarely, on a tent of another camp). This happens in about 10% of camps. About 66% of islands have three Trader Camps that all have a Chiefs Chest.
 
 ==Spawn point==
-The game picks a random point up to 1100 units from the middle of the map. If the point is on land, players spawn within 50 units of it. If it is in the sea, they spawn near the middle of the map instead.
+The game picks a random point up to 1100 units from the middle of the map. If the point is on land, players spawn within 50 units of it. If it is in the sea, they spawn near the middle of the map instead. In Versus mode, every player starts at a separate random place that the seed does not decide.
 
 ==Distances==
-A sprinting player moves about 13 units per second, so 100 units take about 8 seconds. The island is about 2000 units wide.
+A sprinting player moves about 13 units per second, so 100 units take about 8 seconds, which is also about how long a full stamina bar lasts. The island is about 2000 units wide.
 
 ==References==
 <references />

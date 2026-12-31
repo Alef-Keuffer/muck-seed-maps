@@ -3,16 +3,25 @@
 usage: python tests/test.py   (from the repo root, after building; needs data.json)
 """
 
+import itertools
 import json
 import math
 import subprocess
 import sys
 
-GOLDEN = {4243578: 1285, 610326488: 1630, 393429483: 1162, -1988355164: 1398}  # walking route in units
+GOLDEN = {
+    926251286: 1268,
+    -174147582: 1040,
+    346795827: 1069,
+    393429483: 1162,
+    610326488: 1630,
+    -1988355164: 1398,
+    4243578: 1285,
+}  # walking route in units
 
 
 def load(name):
-    with open(name) as f:
+    with open(name, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -82,6 +91,15 @@ def claim(world, expect):
             return f"{item} at {d:.0f}"
     if "boat" in expect and distance(world, *world["boat"]) > expect["boat"]:
         return f"boat at {distance(world, *world['boat']):.0f}"
+    if "guardian_at_boat" in expect:
+        d = min(math.dist(world["boat"], (g["x"], g["z"])) for g in world["guardians"])
+        if d > expect["guardian_at_boat"]:
+            return f"guardian {d:.0f} from the boat"
+    if "camps_apart" in expect:
+        camps = [(c["x"], c["z"]) for c in world["camps"]]
+        d = min(math.dist(a, b) for a, b in itertools.combinations(camps, 2))
+        if d > expect["camps_apart"]:
+            return f"camps {d:.0f} apart"
     if "guardian" in expect:
         d = min(distance(world, g["x"], g["z"]) for g in world["guardians"])
         if d > expect["guardian"]:

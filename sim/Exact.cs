@@ -21,11 +21,13 @@ public static class Exact
     public static bool HasTop(IEnumerable<string[]> ch) =>
         ch.Any(c => c.Contains("Night Blade") || c.Contains("Gronks Sword"));
 
-    // straight-line best route on the exact world
-    public static Res Score(World w, int s)
+    public static bool HasWeapon(World w) =>
+        w.chief.Contains("Chiefs Spear") || w.caves.Any(c => HasTop(c.chests));
+
+    // best route of a finished world, in straight lines
+    public static Res Score(World w)
     {
-        w.Structures(s);
-        var r = new Res { seed = s, line = 1e9f };
+        var r = new Res { seed = w.seed, line = 1e9f };
         r.spear = w.chief.Contains("Chiefs Spear");
         var ws = new List<(string, V3)>();
         if (r.spear)
@@ -122,9 +124,9 @@ public static class Exact
         + Math.Clamp((int)MathF.Round(120 + p.x / 12), 0, 240);
 
     // re-optimise weapon, cave and order on walking distance
-    public static (Res r, List<int[]> legs, float[] ld) Walk(World w, int s)
+    public static (Res r, List<int[]> legs, float[] ld) Walk(World w)
     {
-        var r = Score(w, s);
+        var r = Score(w);
         var ws = new List<(string, V3)>();
         if (r.spear)
             foreach (var c in w.camps)
@@ -232,9 +234,9 @@ public static class Exact
             tents = p.tents.Select(t => new[] { t.x, t.z }),
         };
 
-    public static void Dump(World w, int s, string f)
+    public static void Dump(World w, string f)
     {
-        var (r, legs, ld) = Walk(w, s);
+        var (r, legs, ld) = Walk(w);
         var gn = new Dictionary<string, object>();
         foreach (
             var g in new[]
@@ -258,7 +260,7 @@ public static class Exact
         }
         var o = new
         {
-            seed = s,
+            w.seed,
             counts = w.trace.Select(t => $"{t / 100}/{t % 100}"),
             spawn = new[] { w.spawn.x, w.spawn.z },
             boat = new[] { w.boat.x, w.boat.z },

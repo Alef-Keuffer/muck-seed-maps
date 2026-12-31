@@ -1,43 +1,38 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 
-if (args.Length < 2)
+const string Usage = """
+    muckseed info <seed>...         spawn, boat, caves, camps, guardians and loot
+    muckseed dump <seed>...         write worlds/<seed>.json for map.py
+    muckseed scan <route> <max>     every seed with |seed| <= max (2147483647 = all) and a route shorter than this, as CSV
+    muckseed recall <route> <n>     how many short routes the scan finds, measured on n exact worlds
+    A seed is a number or text, exactly as typed in the lobby. Run from the repo root (reads data.json).
+    """;
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+var rest = args.Skip(1).ToArray();
+float limit = 0;
+long count = 0;
+bool numbers =
+    rest.Length == 2
+    && float.TryParse(rest[0], out limit)
+    && long.TryParse(rest[1], out count)
+    && count is >= 0 and <= int.MaxValue;
+Action run = args.FirstOrDefault() switch
 {
-    Console.WriteLine(
-        """
-        muckseed info <seed>...            spawn, boat, caves, camps, guardians and loot
-        muckseed dump <seed>...            write worlds/<seed>.json for map.py
-        muckseed scan blade|spear <max>    screen every seed with |seed| <= max (2147483647 = all)
-        muckseed rank <candidate file>     exact worlds and walking routes, as CSV
-        muckseed accuracy <n>              how often the fast screen agrees with the exact world
-        A seed is a number or text, exactly as typed in the lobby. Run from the repo root (reads data.json).
-        """
-    );
-    return;
+    "info" when rest.Length > 0 => Info,
+    "dump" when rest.Length > 0 => Dump,
+    "scan" when numbers => () => Scan(limit, count),
+    "recall" when numbers => () => Recall(limit, (int)count),
+    _ => null,
+};
+if (run == null)
+{
+    Console.Error.WriteLine(Usage);
+    return 1;
 }
 Data.Load("data.json");
-var rest = args.Skip(1).ToArray();
-switch (args[0])
-{
-    case "info":
-        Info();
-        break;
-    case "dump":
-        Dump();
-        break;
-    case "scan":
-        Scan(rest[0] == "blade", long.Parse(rest[1]));
-        break;
-    case "rank":
-        Rank();
-        break;
-    case "accuracy":
-        Accuracy(int.Parse(rest[0]));
-        break;
-    default:
-        throw new ArgumentException("unknown command " + args[0]);
-}
+run();
+return 0;
 
 // The lobby box: a plain int is used as is, anything else goes through .NET Framework's 64-bit string hash.
 static int ParseSeed(string text)
@@ -90,165 +85,96 @@ void Dump()
     foreach (var text in rest)
     {
         int s = ParseSeed(text);
-        Exact.Dump(w, s, $"worlds/{s}.json");
+        w.Structures(s);
+        Exact.Dump(w, $"worlds/{s}.json");
         Console.WriteLine($"worlds/{s}.json");
     }
 }
 
-// Draw i of ConsistentRandom(x) equals (A[i]*x + B[i]) mod 2^31-1, so one loot roll can be tested on millions of seeds per second.
-// spear: chief chest roll 10. blade: Night Blade roll of the first or second chest in the first cave, for up to four rejected cave spots.
-void Scan(bool blade, long max)
+// Every seed with |seed| <= max: random-draw filter, approximate world, exact world, walking route.
+void Scan(float limit, long max)
 {
-    const float WeaponDist = 200; // weapon at most this far from spawn
-    float maxRoute = blade ? 2400 : 1330; // approximate full route
-    const long p = int.MaxValue;
-    const int Draws = 64,
-        Block = 1 << 14,
-        Group = 64;
-    var A = new long[Draws];
-    var B = new long[Draws];
-    var r0 = new Rng(1000);
-    var r1 = new Rng(1001);
-    for (int i = 0; i < Draws; i++)
-    {
-        long a = r0.I(),
-            b = r1.I();
-        A[i] = ((b - a) % p + p) % p;
-        B[i] = ((a - A[i] * 1000) % p + p) % p;
-    }
-    var check = new Rng(123456789);
-    for (int i = 0; i < Draws; i++)
-        if (check.I() != (A[i] * 123456789 + B[i]) % p)
-            throw new Exception("generator is not linear");
-
-    var cave = Data.loot[Data.sp["CaveSpawner"].pre[0].s.chests.tables[0].table];
-    var chief = Data.loot[Data.chief];
-    int bladeRoll = Array.IndexOf(cave.item, "Night Blade"),
-        spearRoll = Array.IndexOf(chief.item, "Chiefs Spear"),
-        rolls = cave.item.Length;
-    var tests = new List<(int draw, double chance, int rejected, int firstChestItems)>();
-    if (!blade)
-        tests.Add((spearRoll, chief.p[spearRoll], 0, 0));
-    else
-        for (int k = 0; k < 5; k++)
-        {
-            int first = 2 * (k + 1) + 3 + 3; // position draws, prefab, yaw, chest count, then 3 draws per chest before its loot
-            tests.Add((first + bladeRoll, cave.p[bladeRoll], k, -1));
-            for (int c = 0; c < 6; c++)
-                tests.Add((first + rolls + c + 3 + bladeRoll, cave.p[bladeRoll], k, c));
-        }
-
-    string file = $"candidates_{(blade ? "blade" : "spear")}.txt";
-    using var o = new StreamWriter(file);
-    long blocks = max / Block + 1,
+    const int Block = 1 << 16;
+    long blocks = (2 * max + Block) / Block,
         done = 0,
-        tested = 0,
-        kept = 0;
+        could = 0,
+        approx = 0;
+    var found = new ConcurrentBag<Res>();
     var clock = Stopwatch.StartNew();
     Parallel.For(
         0L,
-        (blocks + Group - 1) / Group,
-        () => new Approx(),
-        (g, _, a) =>
+        blocks,
+        () => (new Approx(), new World()),
+        (b, _, t) =>
         {
-            var ok = new byte[Block];
-            var found = new List<string>();
-            long n = 0;
-            void Try(int s)
+            long c = 0,
+                n = 0;
+            for (long s = b * Block - max; s < (b + 1) * Block - max && s <= max; s++)
             {
+                if (
+                    !Approx.CouldHaveWeapon((int)s, out bool spear)
+                    || !Approx.CouldBeShort((int)s, limit + Margin)
+                )
+                    continue;
+                c++;
+                if (t.Item1.Route((int)s, spear) >= limit + Margin)
+                    continue;
                 n++;
-                float route = a.Route(s, blade, WeaponDist, out bool both);
-                if (route < maxRoute || (both && route < 2600))
-                    found.Add($"{s} {route:F0}");
+                t.Item2.Structures((int)s);
+                if (Exact.Score(t.Item2).line < limit)
+                    found.Add(Exact.Walk(t.Item2).r);
             }
-            for (long b = g * Group; b < Math.Min(blocks, (g + 1) * Group); b++)
-            {
-                long start = b * Block;
-                foreach (var t in tests)
-                {
-                    if (
-                        Fast.fast_scan(
-                            (uint)((A[t.draw] * start + B[t.draw]) % p),
-                            (uint)A[t.draw],
-                            (uint)(t.chance * p) + 1,
-                            Block,
-                            ok
-                        ) == 0
-                    )
-                        continue;
-                    for (int i = 0; i < Block; i++)
-                    {
-                        long x = start + i;
-                        if (ok[i] == 0 || x > max)
-                            continue;
-                        if (!blade)
-                        {
-                            if (Approx.CouldBeShort((int)x, WeaponDist - 30, maxRoute + 120))
-                                Try((int)x);
-                            if (
-                                x != 0
-                                && Approx.CouldBeShort((int)-x, WeaponDist - 30, maxRoute + 120)
-                            )
-                                Try((int)-x);
-                            continue;
-                        }
-                        if (
-                            !Approx.FirstCave(
-                                (int)x,
-                                t.rejected,
-                                t.firstChestItems,
-                                cave,
-                                out float cx,
-                                out float cz
-                            )
-                        )
-                            continue;
-                        for (int sign = -1; sign <= 1; sign += 2) // caves use seed+1, so |seed+1| = x
-                            if (
-                                (sign == 1 || x != 0)
-                                && Approx.SpawnNear((int)(sign * x - 1), cx, cz, WeaponDist)
-                            )
-                                Try((int)(sign * x - 1));
-                    }
-                }
-            }
-            if (found.Count > 0)
-                lock (o)
-                    foreach (var l in found)
-                        o.WriteLine(l);
-            Interlocked.Add(ref tested, n);
-            Interlocked.Add(ref kept, found.Count);
+            Interlocked.Add(ref could, c);
+            Interlocked.Add(ref approx, n);
             long d = Interlocked.Increment(ref done);
-            if (d % 100 == 0)
+            if (d % 256 == 0)
                 Console.Error.Write(
-                    $"\r{100.0 * d * Group / blocks:F0}%  {clock.Elapsed.TotalSeconds:F0}s  worlds screened {tested}  kept {kept}   "
+                    $"\r{100.0 * d / blocks:F1}%  {clock.Elapsed.TotalSeconds:F0}s  found {found.Count}   "
                 );
-            return a;
+            return t;
         },
         _ => { }
     );
     Console.Error.WriteLine(
-        $"\n{file}: {kept} candidates from {tested} screened worlds in {clock.Elapsed.TotalSeconds:F0}s"
+        $"\n{2 * max + 1} seeds, {could} could be short, {approx} approximately short, {found.Count} found in {clock.Elapsed.TotalSeconds:F0}s"
     );
+    Print(found);
 }
 
-void Rank()
+// Exact worlds for n spread-out seeds: how many of the short routes survive Scan's two rough filters?
+void Recall(float limit, int n)
 {
-    var seeds = File.ReadLines(rest[0])
-        .Select(l => ParseSeed(l.Split(' ')[0]))
-        .Distinct()
-        .ToArray();
-    var found = new ConcurrentBag<Res>();
-    Parallel.ForEach(
-        seeds,
-        () => new World(),
-        (s, _, w) =>
+    int all = 0,
+        kept = 0;
+    Parallel.For(
+        0,
+        n,
+        () => (new Approx(), new World()),
+        (i, _, t) =>
         {
-            found.Add(Exact.Walk(w, s).r);
-            return w;
+            int s = unchecked((int)(i * 2654435761L + 12345));
+            if (!Approx.CouldHaveWeapon(s, out bool spear))
+                return t;
+            t.Item2.Start(s);
+            if (!Exact.HasWeapon(t.Item2))
+                return t;
+            t.Item2.Finish();
+            if (Exact.Score(t.Item2).line >= limit)
+                return t;
+            Interlocked.Increment(ref all);
+            if (Approx.CouldBeShort(s, limit + Margin) && t.Item1.Route(s, spear) < limit + Margin)
+                Interlocked.Increment(ref kept);
+            return t;
         },
         _ => { }
     );
+    Console.WriteLine(
+        $"{all} of {n} seeds have a route under {limit}; the scan finds {kept} of them"
+    );
+}
+
+static void Print(IEnumerable<Res> found)
+{
     Console.WriteLine(
         "seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade_or_gronks_sword,top_weapons"
     );
@@ -258,46 +184,7 @@ void Rank()
         );
 }
 
-void Accuracy(int n)
+partial class Program
 {
-    var w = new World();
-    var a = new Approx();
-    int all = 0;
-    for (int i = 0; i < n; i++)
-    {
-        int s = i * 7919 + 13;
-        w.Structures(s);
-        a.Prep(s);
-        a.Spawn(s);
-        a.Guards(s);
-        a.Boat(s);
-        a.Caves(s);
-        a.Camp1(s);
-        bool same =
-            a.ng == w.guardians.Count
-            && a.nc == w.caves.Count
-            && a.boat.DistXZ(w.boat) < 40
-            && a.spawn.DistXZ(w.spawn) < 51
-            && w.camps[0].hasQ
-            && a.chief.DistXZ(w.camps[0].q) < 8;
-        for (int k = 0; same && k < a.ng; k++)
-            same = a.g[k].DistXZ(w.guardians[k].p) < 1;
-        for (int k = 0; same && k < a.nc; k++)
-            same = a.cave[k].DistXZ(w.caves[k].p) < 1;
-        if (same)
-            all++;
-    }
-    Console.WriteLine($"{all} of {n} worlds fully agree");
-}
-
-static unsafe class Fast
-{
-    [DllImport("fast")]
-    static extern int fast_scan(uint v0, uint d, uint limit, int n, byte* ok);
-
-    public static int fast_scan(uint v0, uint d, uint limit, int n, byte[] ok)
-    {
-        fixed (byte* q = ok)
-            return fast_scan(v0, d, limit, n, q);
-    }
+    const float Margin = 100; // the rough filters may be this far off
 }
