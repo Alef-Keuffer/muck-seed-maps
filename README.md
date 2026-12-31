@@ -57,7 +57,7 @@ dotnet bin/muckseed.dll scan 1700 2147483647 > results/seeds.csv
 
 Run the checks with `python tests/test.py`.
 
-[docs/how-it-works.md](docs/how-it-works.md) explains how the world generation was worked out, how the search is fast enough, and how the maps are drawn. [wiki/](wiki) holds the text written for the [Muck Wiki](https://muck.fandom.com/wiki/God_Seeds).
+[docs/how-it-works.md](docs/how-it-works.md) explains how the world generation was worked out, how the search is fast enough, and how the maps are drawn. [wiki/](wiki) holds the text posted on the Muck Wiki, in [World Generation](https://muck.fandom.com/wiki/World_Generation) and [God Seeds](https://muck.fandom.com/wiki/God_Seeds).
 
 ## Limits
 
