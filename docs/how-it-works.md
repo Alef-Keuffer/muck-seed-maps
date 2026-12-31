@@ -60,7 +60,7 @@ The exact version is in [`World.cs`](../sim/World.cs), with the generator, noise
 
 [`tests/test.py`](../tests/test.py) repeats these checks:
 
-1. **The game's log.** Muck logs how many of each camp object it placed out of how many it wanted, for example `spawned 3 / 5`. That is 21 pairs per world, plus counts of shrines, carts and huts. Logs from two seeds match completely, including one camp in each world without a chief chest.
+1. **The game's log.** Muck logs how many of each camp object it placed out of how many it wanted, for example `spawned 3 / 5`. That is 21 pairs per world, plus counts of shrines, carts and huts. Logs from three seeds (393429483, 610326488 and 712981664) match completely, including two camps without a chief chest. The log does not name chest items, but it does show damage. In four runs of 610326488, hits of more than 100 damage start right after the first cave's two chests are opened. That fits the Night Blade predicted there (130 attack), and no ordinary weapon hits that hard.
 2. **A second implementation**, written from the decompiled code without looking at the first. On four seeds the loot is the same and positions differ by less than 0.05 units.
 3. **Seeds published by players.** 75 of 83 descriptions match. Vague words such as "near" are not tested, distances and items are. Of the 8 that do not match, 5 come from one list of "three Chiefs Spears" seeds. The item is right in all of them, but the simulator places fewer than three chief chests. Only 65.6% of worlds have three, so that list probably assumed three.
 

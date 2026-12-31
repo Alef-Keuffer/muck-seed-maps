@@ -21,11 +21,11 @@ More seeds: [results/night_blade.csv](results/night_blade.csv) (3,663 seeds) and
 
 The simulator repeats the game's own world generation. It agrees with:
 
-- the real game's log for two seeds: how many objects each camp got, and the number of shrines, carts and huts;
+- the real game's log for three seeds, `610326488` and `393429483` among them: how many objects each camp got, and the number of shrines, carts and huts;
 - a second implementation, written separately, on four seeds: same loot, and positions within 0.05 units;
 - 75 of 83 seed descriptions published by players. The other 8 are listed with reasons in [tests/claims.json](tests/claims.json).
 
-Not checked: `4243578`, `610326488` and `-1988355164` have not been opened in the real game yet. Ore and tree positions, including the obamium on the maps, are unconfirmed. If you try a seed and something is off, please open an issue.
+Not checked: `4243578` and `-1988355164` have not been opened in the real game yet. Ore and tree positions, including the obamium on the maps, are unconfirmed. If you try a seed and something is off, please open an issue.
 
 ## Map your own seed
 
