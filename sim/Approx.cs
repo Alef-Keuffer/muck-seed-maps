@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // Fast screen. Same random draws and noise as World, but the map's lowest and highest noise value (needed to scale every
-// height) are estimated, heights are computed only where needed, and objects are ignored as obstacles.
+// height) are estimated, heights are computed only where needed, and only the boat and caves count as obstacles.
 public unsafe class Approx
 {
     [DllImport("fast"), SuppressGCTransition]
