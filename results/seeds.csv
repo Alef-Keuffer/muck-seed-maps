@@ -375,7 +375,6 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 -1359156808,1580,1466,Chiefs Spear,130,yes,no,3
 -710288868,1580,1520,Chiefs Spear,85,yes,no,3
 4093043,1580,1444,Chiefs Spear,93,yes,no,3
-1594509933,1580,1469,Gronks Sword,30,no,yes,1
 -1189126870,1581,1483,Chiefs Spear,75,yes,no,3
 11235221,1581,1395,Gronks Sword,24,no,yes,1
 287241516,1581,1488,Chiefs Spear,147,yes,no,2
@@ -416,6 +415,7 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 -1329804320,1593,1486,Chiefs Spear,15,yes,no,3
 483296678,1593,1519,Chiefs Spear,195,yes,no,3
 -401304580,1593,1484,Night Blade,159,no,yes,1
+1594509933,1593,1484,Gronks Sword,30,no,yes,1
 1632862717,1594,1508,Night Blade,214,no,yes,1
 -20966727,1594,1430,Night Blade,17,no,yes,1
 847165866,1594,1508,Chiefs Spear,262,yes,no,3
@@ -458,6 +458,7 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 835370898,1604,1551,Chiefs Spear,121,yes,no,3
 1927414589,1604,1498,Chiefs Spear,130,yes,no,3
 224940168,1604,1488,Chiefs Spear,172,yes,no,2
+732948153,1604,1532,Chiefs Spear,224,yes,no,3
 863640617,1604,1521,Chiefs Spear,20,yes,no,3
 -1523437420,1605,1532,Chiefs Spear,229,yes,no,3
 1810717933,1605,1525,Chiefs Spear,188,yes,no,3
@@ -470,7 +471,6 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 662316116,1607,1498,Gronks Sword,107,no,yes,1
 1682058462,1608,1457,Chiefs Spear,69,yes,no,3
 1029391031,1608,1505,Chiefs Spear,398,yes,no,2
-732948153,1608,1528,Chiefs Spear,224,yes,no,3
 -834965154,1608,1467,Chiefs Spear,141,yes,no,1
 -58198135,1609,1463,Chiefs Spear,39,yes,no,3
 189888056,1609,1528,Night Blade,54,no,yes,1
@@ -686,7 +686,6 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 -1053364835,1650,1563,Gronks Sword,270,no,yes,1
 -1573069859,1651,1425,Chiefs Spear,210,yes,no,2
 1698395585,1651,1495,Gronks Sword,118,no,yes,1
--1419916553,1651,1484,Chiefs Spear,39,yes,no,2
 1490876197,1651,1577,Chiefs Spear,137,yes,no,3
 1669619253,1651,1566,Chiefs Spear,267,yes,no,3
 2036267278,1651,1564,Night Blade,98,no,yes,1
@@ -1072,7 +1071,6 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 1106153053,1700,1589,Chiefs Spear,140,yes,no,3
 -22501820,1700,1577,Chiefs Spear,233,yes,no,3
 372468682,1700,1638,Chiefs Spear,131,yes,no,3
--1390473804,1700,1634,Chiefs Spear,125,yes,no,3
 1267533186,1700,1629,Night Blade,198,no,yes,1
 1118206490,1701,1589,Chiefs Spear,208,yes,no,3
 120250886,1701,1569,Chiefs Spear,66,yes,no,2
@@ -1366,6 +1364,7 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 -1332377577,1725,1653,Chiefs Spear,40,yes,no,3
 -191528923,1725,1556,Gronks Sword,316,no,yes,1
 -553013337,1725,1663,Chiefs Spear,107,yes,no,3
+-1390473804,1725,1634,Chiefs Spear,125,yes,no,3
 1896278799,1725,1592,Chiefs Spear,211,yes,no,3
 -1859815489,1725,1562,Gronks Sword,71,no,yes,1
 -1699558642,1725,1634,Gronks Sword,312,no,yes,1
@@ -1779,7 +1778,6 @@ seed,walk_units,straight_units,weapon,weapon_walk_units,chiefs_spear,night_blade
 1290813282,1760,1605,Chiefs Spear,267,yes,no,3
 1189239553,1760,1637,Chiefs Spear,323,yes,no,3
 -1839186794,1760,1635,Chiefs Spear,271,yes,no,3
--1488723859,1760,1537,Gronks Sword,71,no,yes,1
 -745124107,1760,1649,Chiefs Spear,211,yes,no,2
 -1262603599,1760,1618,Gronks Sword,204,no,yes,1
 1006684042,1760,1634,Chiefs Spear,86,yes,no,3

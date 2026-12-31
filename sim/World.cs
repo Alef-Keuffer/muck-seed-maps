@@ -784,62 +784,56 @@ public class World
     // GenerateBoat: from a random direction on the map edge, look inwards until the shore is hit
     public void Boat()
     {
+        boat = Shore(seed, (float x, float z, out float h) => Ter(x, z, out h, out _));
+        solids.Add(Placed.Boat(boat));
+    }
+
+    public delegate bool Ground(float x, float z, out float h);
+
+    // Where the horizontal ray, one unit above the water, first meets land. The ground is flat between the ray's crossings with
+    // grid lines and cell diagonals, so looking at the crossings misses no strip of land, however thin.
+    public static V3 Shore(int seed, Ground ground)
+    {
+        const float y = WaterY + 1f,
+            edge = 12f * 120.5f;
         var r = new Rng(seed);
+        Span<float> rate = stackalloc float[3]; // crossings per unit: x lines, z lines, diagonals
+        Span<int> next = stackalloc int[3];
         for (int t = 0; t < 10001; t++)
         {
             float x = (float)(r.D() - 0.5),
                 z = (float)(r.D() - 0.5);
             float l = MathF.Sqrt(x * x + z * z);
-            float vx = x / l * 12f * 120.5f,
-                vz = z / l * 12f * 120.5f;
-            float y = WaterY + 1f;
-            float dl = MathF.Sqrt(vx * vx + vz * vz),
-                dx = -vx / dl,
-                dz = -vz / dl;
-            if (March(vx, vz, dx, dz, y, out var p))
+            x /= l;
+            z /= l;
+            rate[0] = MathF.Abs(x) / 12f + 1e-9f;
+            rate[1] = MathF.Abs(z) / 12f + 1e-9f;
+            rate[2] = MathF.Abs(x + z) / 12f + 1e-9f;
+            for (int i = 0; i < 3; i++)
+                next[i] = (int)(edge * rate[i]);
+            float last = edge,
+                low = 1e9f; // the crossing before: distance from the centre and height
+            while (true)
             {
-                boat = p;
-                break;
-            }
-        }
-        solids.Add(Placed.Boat(boat));
-    }
-
-    // horizontal ray against the front faces of the terrain
-    bool March(float ox, float oz, float dx, float dz, float y, out V3 p)
-    {
-        p = default;
-        float step = 2f,
-            prev = 1e9f;
-        float pt = 0;
-        for (float t = 0; t < 2900; t += step)
-        {
-            if (!Ter(ox + dx * t, oz + dz * t, out var h, out _))
-            {
-                prev = 1e9f;
-                pt = t;
-                continue;
-            }
-            if (h >= y && prev < y)
-            {
-                float a = pt,
-                    b = t;
-                for (int k = 0; k < 30; k++)
+                int k = 0;
+                for (int i = 1; i < 3; i++)
+                    if (next[i] / rate[i] > next[k] / rate[k])
+                        k = i;
+                float q = next[k]-- / rate[k];
+                if (q < -edge)
+                    break;
+                if (!ground(x * q, z * q, out var h))
+                    h = 1e9f; // a ray that starts under the ground passes through it from below, as in the game
+                if (h >= y && low < y)
                 {
-                    float m = (a + b) / 2;
-                    Ter(ox + dx * m, oz + dz * m, out var hm, out _);
-                    if (hm >= y)
-                        b = m;
-                    else
-                        a = m;
+                    q = last + (q - last) * (y - low) / (h - low);
+                    return new V3(x * q, y, z * q);
                 }
-                p = new V3(ox + dx * b, y, oz + dz * b);
-                return true;
+                last = q;
+                low = h;
             }
-            prev = h;
-            pt = t;
         }
-        return false;
+        return default;
     }
 
     public void Caves()

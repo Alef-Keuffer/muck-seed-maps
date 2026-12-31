@@ -17,6 +17,7 @@ GOLDEN = {
     610326488: 1630,
     -1988355164: 1398,
     4243578: 1285,
+    -1419916553: 2226,  # the boat stands on a strip of land 0.43 units wide
 }  # walking route in units
 
 

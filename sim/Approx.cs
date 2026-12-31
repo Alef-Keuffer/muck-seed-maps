@@ -37,8 +37,11 @@ public unsafe class Approx
     public bool[] nb = new bool[3];
     public int[] ruby = new int[3];
 
+    readonly World.Ground ground;
+
     public Approx()
     {
+        ground = (float x, float z, out float h) => Ter(x, z, out h, out _);
         _ = Noise.Fall; // runs Noise's static constructor, which fills the tables in fast.c
         float* F(int n) => (float*)NativeMemory.AllocZeroed((nuint)n * 4);
         // shortcut: 8 octaves at most, enlarge if the game's noise settings change
@@ -237,7 +240,7 @@ public unsafe class Approx
     public float Route(int seed, bool spear)
     {
         Prep(seed);
-        Boat(seed);
+        boat = World.Shore(seed, ground);
         Caves(seed);
         bool weapon = spear,
             rubies = false;
@@ -289,40 +292,6 @@ public unsafe class Approx
                 continue;
             r.D();
             g[ng++] = p;
-        }
-    }
-
-    public void Boat(int seed)
-    {
-        var r = new Rng(seed);
-        for (int t = 0; t < 50; t++)
-        {
-            float x = (float)(r.D() - 0.5),
-                z = (float)(r.D() - 0.5);
-            float l = MathF.Sqrt(x * x + z * z);
-            x /= l;
-            z /= l;
-            float y = World.WaterY + 1,
-                sea = 1446;
-            for (float q = 1446; q > 0; q -= 3)
-            {
-                if (!Ter(x * q, z * q, out var h, out _) || h < y)
-                {
-                    sea = q;
-                    continue;
-                }
-                float land = q;
-                for (int i = 0; i < 6; i++)
-                {
-                    float m = (sea + land) / 2;
-                    if (Ter(x * m, z * m, out h, out _) && h >= y)
-                        land = m;
-                    else
-                        sea = m;
-                }
-                boat = new V3(x * land, y, z * land);
-                return;
-            }
         }
     }
 

@@ -26,9 +26,9 @@ MESHES = {"cave": (189, "Sphere"), "tent": (150, "Cube"), "boat": (199, "Boat")}
 
 def main():
     folders = sys.argv[1:] or FOLDERS
-    data = next((p for p in map(os.path.expanduser, folders) if os.path.isdir(p)), None)
+    data = next((p for p in map(os.path.expanduser, folders) if os.path.isdir(f"{p}/Managed")), None)
     if not data:
-        sys.exit("Muck not found. Pass the path to its Data folder.")
+        sys.exit("Muck not found. Pass the path to its Data folder, the one with a Managed folder inside.")
     env = UnityPy.load(data)
     env.typetree_generator = TypeTreeGenerator("2019.4.19f1")
     env.typetree_generator.load_local_dll_folder(os.path.join(data, "Managed"))

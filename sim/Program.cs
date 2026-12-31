@@ -17,10 +17,11 @@ bool numbers =
     && float.TryParse(rest[0], out limit)
     && long.TryParse(rest[1], out count)
     && count is >= 0 and <= int.MaxValue;
+bool seeds = rest.Length > 0 && !rest.Contains(""); // an empty box makes the game pick a random seed
 Action run = args.FirstOrDefault() switch
 {
-    "info" when rest.Length > 0 => Info,
-    "dump" when rest.Length > 0 => Dump,
+    "info" when seeds => Info,
+    "dump" when seeds => Dump,
     "scan" when numbers => () => Scan(limit, count),
     "recall" when numbers => () => Recall(limit, (int)count),
     _ => null,
@@ -28,6 +29,13 @@ Action run = args.FirstOrDefault() switch
 if (run == null)
 {
     Console.Error.WriteLine(Usage);
+    return 1;
+}
+if (!File.Exists("data.json"))
+{
+    Console.Error.WriteLine(
+        "data.json not found. Run this from the repo root, after python extract.py."
+    );
     return 1;
 }
 Data.Load("data.json");
@@ -98,45 +106,40 @@ void Scan(float limit, long max)
     long blocks = (2 * max + Block) / Block,
         done = 0,
         could = 0,
-        approx = 0;
+        near = 0;
     var found = new ConcurrentBag<Res>();
     var clock = Stopwatch.StartNew();
-    Parallel.For(
-        0L,
-        blocks,
-        () => (new Approx(), new World()),
-        (b, _, t) =>
+    using var local = new ThreadLocal<(Approx, World)>(() => (new(), new()));
+    Parallel.For(0L, blocks, b =>
+    {
+        var (approx, world) = local.Value;
+        long c = 0,
+            n = 0;
+        for (long s = b * Block - max; s < (b + 1) * Block - max && s <= max; s++)
         {
-            long c = 0,
-                n = 0;
-            for (long s = b * Block - max; s < (b + 1) * Block - max && s <= max; s++)
-            {
-                if (
-                    !Approx.CouldHaveWeapon((int)s, out bool spear)
-                    || !Approx.CouldBeShort((int)s, limit + Margin)
-                )
-                    continue;
-                c++;
-                if (t.Item1.Route((int)s, spear) >= limit + Margin)
-                    continue;
-                n++;
-                t.Item2.Structures((int)s);
-                if (Exact.Score(t.Item2).line < limit)
-                    found.Add(Exact.Walk(t.Item2).r);
-            }
-            Interlocked.Add(ref could, c);
-            Interlocked.Add(ref approx, n);
-            long d = Interlocked.Increment(ref done);
-            if (d % 256 == 0)
-                Console.Error.Write(
-                    $"\r{100.0 * d / blocks:F1}%  {clock.Elapsed.TotalSeconds:F0}s  found {found.Count}   "
-                );
-            return t;
-        },
-        _ => { }
-    );
+            if (
+                !Approx.CouldHaveWeapon((int)s, out bool spear)
+                || !Approx.CouldBeShort((int)s, limit + Margin)
+            )
+                continue;
+            c++;
+            if (approx.Route((int)s, spear) >= limit + Margin)
+                continue;
+            n++;
+            world.Structures((int)s);
+            if (Exact.Score(world).line < limit)
+                found.Add(Exact.Walk(world).r);
+        }
+        Interlocked.Add(ref could, c);
+        Interlocked.Add(ref near, n);
+        long d = Interlocked.Increment(ref done);
+        if (d % 256 == 0)
+            Console.Error.Write(
+                $"\r{100.0 * d / blocks:F1}%  {clock.Elapsed.TotalSeconds:F0}s  found {found.Count}   "
+            );
+    });
     Console.Error.WriteLine(
-        $"\n{2 * max + 1} seeds, {could} could be short, {approx} approximately short, {found.Count} found in {clock.Elapsed.TotalSeconds:F0}s"
+        $"\n{2 * max + 1} seeds, {could} could be short, {near} approximately short, {found.Count} found in {clock.Elapsed.TotalSeconds:F0}s"
     );
     Print(found);
 }
@@ -146,28 +149,23 @@ void Recall(float limit, int n)
 {
     int all = 0,
         kept = 0;
-    Parallel.For(
-        0,
-        n,
-        () => (new Approx(), new World()),
-        (i, _, t) =>
-        {
-            int s = unchecked((int)(i * 2654435761L + 12345));
-            if (!Approx.CouldHaveWeapon(s, out bool spear))
-                return t;
-            t.Item2.Start(s);
-            if (!Exact.HasWeapon(t.Item2))
-                return t;
-            t.Item2.Finish();
-            if (Exact.Score(t.Item2).line >= limit)
-                return t;
-            Interlocked.Increment(ref all);
-            if (Approx.CouldBeShort(s, limit + Margin) && t.Item1.Route(s, spear) < limit + Margin)
-                Interlocked.Increment(ref kept);
-            return t;
-        },
-        _ => { }
-    );
+    using var local = new ThreadLocal<(Approx, World)>(() => (new(), new()));
+    Parallel.For(0, n, i =>
+    {
+        var (approx, world) = local.Value;
+        int s = unchecked((int)(i * 2654435761L + 12345));
+        if (!Approx.CouldHaveWeapon(s, out bool spear))
+            return;
+        world.Start(s);
+        if (!Exact.HasWeapon(world))
+            return;
+        world.Finish();
+        if (Exact.Score(world).line >= limit)
+            return;
+        Interlocked.Increment(ref all);
+        if (Approx.CouldBeShort(s, limit + Margin) && approx.Route(s, spear) < limit + Margin)
+            Interlocked.Increment(ref kept);
+    });
     Console.WriteLine(
         $"{all} of {n} seeds have a route under {limit}; the scan finds {kept} of them"
     );

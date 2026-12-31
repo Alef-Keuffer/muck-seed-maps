@@ -20,7 +20,7 @@ Opening a chief chest makes its whole camp hostile, and woodmen run faster than 
 
 ![Map of seed 926251286](maps/926251286.jpg)
 
-[results/seeds.csv](results/seeds.csv) has the 3,411 seeds the search found with a route under 1700 units in straight lines, shortest walk first. `walk_units` is the route on foot and `straight_units` the same in straight lines. `weapon` is the weapon the route starts with and `weapon_walk_units` the walk to it. `top_weapons` counts the places that hold a Night Blade, Gronks Sword or Chiefs Spear.
+[results/seeds.csv](results/seeds.csv) has the 3,409 seeds the search found with a route under 1700 units in straight lines, shortest walk first. `walk_units` is the shortest route on foot and `straight_units` the shortest in straight lines, which can visit the stops in another order. `weapon` is the weapon the route starts with and `weapon_walk_units` the walk to it. `top_weapons` counts the places that hold a Night Blade, Gronks Sword or Chiefs Spear.
 
 ## Can I trust this?
 
@@ -63,7 +63,7 @@ Run the checks with `python tests/test.py`.
 
 - Muck v1.3 only (Steam build 7077400). Other versions generate different worlds.
 - "Best" means a short route for the goals above. Huts, ore, food and traders are not part of it.
-- The search uses a fast screen that can miss a seed. In a test on 12 million seeds it found 187 of 190 short routes.
+- The search uses a fast screen that can miss a seed. In a test on 12 million seeds it found 188 of the 190 routes under 2100 units.
 - Item amounts and the powerup inside a powerup chest are not decided by the seed.
 - Routes avoid steep ground and count water as twice the distance, but they ignore cave rock and huts. Walk around to the cave opening.
 

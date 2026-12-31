@@ -251,13 +251,22 @@ def marker(x, y, glyph, fill, r, style="dot", colour="#fff"):
 
 
 def main():
+    if not sys.argv[1:]:
+        sys.exit(__doc__)
+    failed = False
     for seed in sys.argv[1:]:
-        with open(f"worlds/{seed}.json") as f:
-            world = json.load(f)
+        try:
+            with open(f"worlds/{seed}.json") as f:
+                world = json.load(f)
+        except FileNotFoundError as e:
+            sys.exit(f"{e.filename} not found. Run muckseed dump first, then use the number it prints.")
         if not world["route"]["legs"]:
-            sys.exit(
-                f"{seed}: no route. It needs a Night Blade, Gronks Sword or Chiefs Spear and a cave with 3 or more ruby nodes"
+            print(
+                f"{seed}: no route. It needs a Night Blade, Gronks Sword or Chiefs Spear and a cave with 3 or more ruby nodes",
+                file=sys.stderr,
             )
+            failed = True
+            continue
         stops, legs, lengths = route(world)
         close, whole = (Panel(world, stops, legs, zoom).draw() for zoom in (True, False))
         key, x = (
@@ -286,6 +295,7 @@ def main():
                 round(math.degrees(math.atan2(dx, dz)) / 45) % 8
             ]
             print(f"  {n}  {stops[n][1]:<24} {go:<2} {length:5.0f}  total {total:5.0f}")
+    sys.exit(failed)
 
 
 main()

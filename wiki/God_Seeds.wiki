@@ -5,7 +5,7 @@
 *Seed '''926251286''': Cave with a [[Night Blade]] and a [[Gold Pickaxe]] in one chest and 6 [[Ruby]] rocks about 50 units east of spawn. The red, pink, yellow and green guardians are just west of spawn, the blue one is on the way north to the [[Shipwreck]]. (calculated from the game's code, see [[World Generation]])
 [[File:Muck seed 926251286 map.jpg|thumb|none|300px|Map of seed 926251286]]
 
-*Seed '''-174147582''': Shortest known route: cave with a [[Gronks Sword]] and 6 [[Ruby]] rocks about 120 units east of spawn, with the blue and pink guardians next to it. The other three guardians and the [[Shipwreck]] are further east, all within about 500 units of spawn. (calculated from the game's code, see [[World Generation]])
+*Seed '''-174147582''': Shortest known walk from spawn to a top weapon, rubies, all 5 guardians and the [[Shipwreck]], about 1040 units. Cave with a [[Gronks Sword]] and 6 [[Ruby]] rocks about 120 units east of spawn, with the blue and pink guardians next to it. The other three guardians and the ship are further east, all within about 500 units of spawn. (calculated from the game's code, see [[World Generation]])
 [[File:Muck seed -174147582 map.jpg|thumb|none|300px|Map of seed -174147582]]
 
 *Seed '''346795827''': Village next to spawn with a [[Chiefs Spear]] in its Chief Chest. All 5 guardians, a cave with 7 [[Ruby]] rocks and the [[Shipwreck]] are north of spawn, one after the other. The other two villages have no Chief Chest. (calculated from the game's code, see [[World Generation]])

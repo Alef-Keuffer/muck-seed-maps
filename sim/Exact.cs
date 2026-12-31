@@ -71,7 +71,7 @@ public static class Exact
         return r;
     }
 
-    // walking distance: Dijkstra on the 12-unit height grid, no climbing above 50 degrees, water costs double
+    // walking distance: Dijkstra on the 12-unit height grid, no move between grid points climbs above 50 degrees, water costs double
     // shortcut: ignores cave rock and huts, so walk around those; add them as obstacles if exact paths ever matter
     public static (float[] d, int[] par) Dij(World w, V3 a)
     {
